@@ -90,9 +90,9 @@ afterwards, is 98.14%.
 
 The distortions do not change stroke thickness, so thick 5s were still misread. The demo
 now redraws every drawing at one standard size and thickness, matched to MNIST, before the
-network reads it. On a new set of hand-drawn digits, that fixed every misread 5, though it
-also made one 8 look like a 3. The set was small, so this is encouraging rather than
-proven.
+network reads it. On two new sets of hand-drawn digits, that fixed every misread 5, though
+it also made one 8 look like a 3. The sets were small and drawn by one person, so this is
+encouraging rather than proven.
 
 ### It confuses digits that look alike
 
