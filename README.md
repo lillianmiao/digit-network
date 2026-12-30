@@ -3,8 +3,8 @@
 A neural network that recognizes handwritten digits (MNIST), built from scratch
 with NumPy. No PyTorch, TensorFlow or scikit-learn.
 
-**Status:** in progress. Data loading and a simple baseline are done; the
-network itself comes next.
+**Status:** in progress. The baseline and the network are done, and the
+network's gradients are verified. Full training comes next.
 
 ![Sample digits from MNIST](results/samples.png)
 
@@ -27,9 +27,10 @@ On Windows, activate with `.venv\Scripts\activate` instead.
 Run these from the project folder:
 
 ```bash
-python -m src.data       # download MNIST (11 MB, first time only), save sample digits
-python -m src.baseline   # score the baseline, save its plot and accuracy
-python -m pytest         # run the tests (no download needed)
+python -m src.data           # download MNIST (11 MB, first time only), save sample digits
+python -m src.baseline       # score the baseline, save its plot and accuracy
+python -m src.sanity_check   # check that the untrained network behaves and can learn
+python -m pytest             # run the tests (no download needed)
 ```
 
 Plots and metrics are saved to `results/`.
@@ -53,6 +54,22 @@ gives the network a score to beat.
 | Nearest average | 82.03% |
 
 ![Average image of each digit](results/average_digits.png)
+
+## Network
+
+784 inputs -> 128 hidden units (ReLU) -> 10 outputs (softmax), written by hand in
+[src/network.py](src/network.py) with He initialization and cross-entropy loss.
+
+The tests compare every backpropagation gradient on a tiny network with a
+numerical estimate, and require a relative error below 1e-6. They also confirm
+that the check catches gradients that are deliberately wrong.
+
+Before full training, two quick checks on real digits:
+
+| Check | Result |
+| --- | --- |
+| Untrained, 10,000 validation images | 9.08% accuracy, loss 2.41 (guessing is about 10% and 2.30) |
+| Trained on only 100 images, 300 updates | 100% accuracy on those images |
 
 ## Data
 

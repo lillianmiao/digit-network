@@ -1,5 +1,13 @@
 {
   "baseline": {
     "test_accuracy": 0.8203
+  },
+  "sanity_check": {
+    "untrained_val_accuracy": 0.0908,
+    "untrained_val_loss": 2.4065,
+    "overfit_images": 100,
+    "overfit_updates": 300,
+    "overfit_accuracy": 1.0,
+    "overfit_loss": 0.0159
   }
 }
