@@ -1,7 +1,8 @@
 """Compare hidden sizes and learning rates on the validation set.
 
 Run ``python -m src.experiments``. One setting changes at a time, the rest stay
-at the defaults, and every setting is run with the same seeds.
+at the defaults, and every setting is run with the same seeds. The training images
+are not distorted, so these results are for the network without augmentation.
 """
 
 import json
@@ -38,7 +39,7 @@ def run_one(data, hidden_size, learning_rate, seed):
         # Overflow is expected when training diverges, and train() reports it.
         with np.errstate(over="ignore", invalid="ignore"):
             _, history = train(*data, hidden_size=hidden_size, learning_rate=learning_rate,
-                               seed=seed, verbose=False)
+                               seed=seed, augment=False, verbose=False)
     except FloatingPointError:
         result = {"seed": seed, "diverged": True}
     else:

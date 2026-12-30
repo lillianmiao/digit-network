@@ -13,6 +13,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.ticker import MaxNLocator, PercentFormatter
 
+from src.augment import distort
 from src.baseline import accuracy, save_metrics
 from src.data import PROJECT_DIR, RESULTS_DIR, SEED, load_data
 from src.network import NeuralNetwork, cross_entropy
@@ -59,9 +60,11 @@ def require_finite(loss, epoch):
         )
 
 
-def train_one_epoch(network, x, y, batch_size, learning_rate, rng, epoch):
+def train_one_epoch(network, x, y, batch_size, learning_rate, rng, epoch, augment):
     """Update the network once for each mini-batch of (n, d) images."""
     for x_batch, y_batch in minibatches(x, y, batch_size, rng):
+        if augment:
+            x_batch = distort(x_batch, rng)
         cache = network.forward(x_batch)
         require_finite(cross_entropy(cache["z2"], y_batch), epoch)
         network.update(network.backward(cache, y_batch), learning_rate)
@@ -69,11 +72,13 @@ def train_one_epoch(network, x, y, batch_size, learning_rate, rng, epoch):
 
 def train(x_train, y_train, x_val, y_val, epochs=EPOCHS, batch_size=BATCH_SIZE,
           learning_rate=LEARNING_RATE, hidden_size=HIDDEN_SIZE, seed=SEED,
-          verbose=True):
+          augment=False, verbose=True):
     """Train a new network and return (network, history).
 
     The network has the weights from the best epoch. The history is a list with
     one dict of scores per epoch, which are also printed if ``verbose`` is set.
+    With ``augment``, every epoch trains on newly distorted copies of the training
+    images. The scores always use the original images.
     """
     network = NeuralNetwork(x_train.shape[1], hidden_size, seed=seed)
     rng = np.random.default_rng(seed)
@@ -81,7 +86,8 @@ def train(x_train, y_train, x_val, y_val, epochs=EPOCHS, batch_size=BATCH_SIZE,
 
     for epoch in range(1, epochs + 1):
         start = time.perf_counter()
-        train_one_epoch(network, x_train, y_train, batch_size, learning_rate, rng, epoch)
+        train_one_epoch(network, x_train, y_train, batch_size, learning_rate, rng, epoch,
+                        augment)
 
         train_loss, train_accuracy = score(network, x_train, y_train)
         val_loss, val_accuracy = score(network, x_val, y_val)
@@ -174,6 +180,8 @@ def parse_args():
     parser.add_argument("--hidden-size", type=int, default=HIDDEN_SIZE, help="hidden units")
     parser.add_argument("--seed", type=int, default=SEED,
                         help="seed for the weights and shuffling, not the data split")
+    parser.add_argument("--augment", action=argparse.BooleanOptionalAction, default=True,
+                        help="distort the training images at random")
     args = parser.parse_args()
     if min(args.epochs, args.batch_size, args.learning_rate, args.hidden_size) <= 0:
         parser.error("epochs, batch size, learning rate and hidden size must be above 0")

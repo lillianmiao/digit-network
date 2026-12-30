@@ -12,7 +12,8 @@ def calls(monkeypatch):
     """Replace train() with a fake that diverges at learning rate 1.0, seed 2."""
     calls = []
 
-    def fake_train(*data, hidden_size, learning_rate, seed, verbose):
+    def fake_train(*data, hidden_size, learning_rate, seed, augment, verbose):
+        assert not augment
         calls.append((hidden_size, learning_rate, seed))
         if learning_rate == 1.0 and seed == 2:
             raise FloatingPointError("the loss became nan")

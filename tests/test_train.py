@@ -90,6 +90,29 @@ def test_same_seed_gives_identical_results(easy_data):
     assert not np.array_equal(first.params["W1"], other.params["W1"])
 
 
+def test_only_training_batches_are_distorted(monkeypatch):
+    rng = np.random.default_rng(0)
+    x, labels = rng.random((40, 784)), np.arange(40) % 10
+    distorted = []
+
+    def fake_distort(images, rng):
+        distorted.append(images)
+        return images
+
+    monkeypatch.setattr(training, "distort", fake_distort)
+    train(x[:30], labels[:30], x[30:], labels[30:], epochs=2, batch_size=8, hidden_size=4,
+          augment=True)
+    seen = np.concatenate(distorted)  # every training image, once per epoch
+    np.testing.assert_array_equal(np.sort(seen[:, 0]), np.sort(np.tile(x[:30, 0], 2)))
+
+
+def test_same_seed_gives_identical_results_with_augmentation():
+    x, labels = np.random.default_rng(0).random((40, 784)), np.arange(40) % 10
+    first, again = (
+        train(x, labels, x, labels, epochs=2, hidden_size=4, augment=True)[1] for _ in range(2))
+    assert first == again
+
+
 @pytest.mark.filterwarnings("ignore::RuntimeWarning")
 def test_nan_loss_stops_training(easy_data):
     with pytest.raises(FloatingPointError, match="loss became nan in epoch 1"):

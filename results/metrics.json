@@ -16,118 +16,13 @@
     "learning_rate": 0.1,
     "hidden_size": 128,
     "seed": 0,
-    "chosen_epoch": 18,
-    "train_loss": 0.02513,
-    "train_accuracy": 0.99514,
-    "val_loss": 0.08423,
-    "val_accuracy": 0.9755
+    "augment": true,
+    "chosen_epoch": 19,
+    "train_loss": 0.04635,
+    "train_accuracy": 0.9862,
+    "val_loss": 0.06904,
+    "val_accuracy": 0.9805
   },
-  "network": {
-    "test_accuracy": 0.9776,
-    "test_loss": 0.07246
-  },
-  "analysis": {
-    "precision": [
-      0.9769,
-      0.9877,
-      0.9833,
-      0.9735,
-      0.9698,
-      0.984,
-      0.9781,
-      0.9804,
-      0.9703,
-      0.9711
-    ],
-    "recall": [
-      0.9918,
-      0.9885,
-      0.97,
-      0.9832,
-      0.9827,
-      0.9664,
-      0.9781,
-      0.9747,
-      0.9723,
-      0.9663
-    ],
-    "most_common_mixups": [
-      {
-        "true": 9,
-        "predicted": 4,
-        "count": 12
-      },
-      {
-        "true": 2,
-        "predicted": 8,
-        "count": 11
-      },
-      {
-        "true": 5,
-        "predicted": 3,
-        "count": 11
-      },
-      {
-        "true": 4,
-        "predicted": 9,
-        "count": 9
-      },
-      {
-        "true": 3,
-        "predicted": 9,
-        "count": 8
-      }
-    ],
-    "confidence": {
-      "mean_when_right": 0.9841,
-      "mean_when_wrong": 0.7057,
-      "threshold": 0.9,
-      "accuracy_above_threshold": 0.9944,
-      "share_above_threshold": 0.9391
-    }
-  },
-  "shift_robustness": [
-    {
-      "pixels": 0,
-      "mean_accuracy": 0.9755,
-      "up": 0.9755,
-      "down": 0.9755,
-      "left": 0.9755,
-      "right": 0.9755
-    },
-    {
-      "pixels": 1,
-      "mean_accuracy": 0.9467,
-      "up": 0.9461,
-      "down": 0.9429,
-      "left": 0.948,
-      "right": 0.95
-    },
-    {
-      "pixels": 2,
-      "mean_accuracy": 0.8013,
-      "up": 0.8055,
-      "down": 0.7897,
-      "left": 0.7758,
-      "right": 0.8343
-    },
-    {
-      "pixels": 3,
-      "mean_accuracy": 0.5348,
-      "up": 0.5264,
-      "down": 0.4843,
-      "left": 0.5501,
-      "right": 0.5782
-    },
-    {
-      "pixels": 4,
-      "mean_accuracy": 0.2937,
-      "up": 0.2626,
-      "down": 0.2259,
-      "left": 0.3741,
-      "right": 0.3122
-    }
-  ],
   "experiments": {
     "hidden_size": [
       {
@@ -193,5 +88,116 @@
         "highest": 0.9716
       }
     ]
+  },
+  "network": {
+    "test_accuracy": 0.9814,
+    "test_loss": 0.05829
+  },
+  "analysis": {
+    "precision": [
+      0.9868,
+      0.9886,
+      0.9797,
+      0.9812,
+      0.9865,
+      0.9875,
+      0.9783,
+      0.9767,
+      0.9834,
+      0.9656
+    ],
+    "recall": [
+      0.9888,
+      0.993,
+      0.9845,
+      0.9812,
+      0.9705,
+      0.9776,
+      0.9885,
+      0.9805,
+      0.9754,
+      0.9722
+    ],
+    "most_common_mixups": [
+      {
+        "true": 4,
+        "predicted": 9,
+        "count": 18
+      },
+      {
+        "true": 7,
+        "predicted": 2,
+        "count": 9
+      },
+      {
+        "true": 5,
+        "predicted": 3,
+        "count": 8
+      },
+      {
+        "true": 9,
+        "predicted": 4,
+        "count": 8
+      },
+      {
+        "true": 9,
+        "predicted": 7,
+        "count": 7
+      }
+    ],
+    "confidence": {
+      "mean_when_right": 0.983,
+      "mean_when_wrong": 0.6784,
+      "threshold": 0.9,
+      "accuracy_above_threshold": 0.997,
+      "share_above_threshold": 0.9383
+    }
+  },
+  "shift_robustness": [
+    {
+      "pixels": 0,
+      "mean_accuracy": 0.9805,
+      "up": 0.9805,
+      "down": 0.9805,
+      "left": 0.9805,
+      "right": 0.9805
+    },
+    {
+      "pixels": 1,
+      "mean_accuracy": 0.9625,
+      "up": 0.957,
+      "down": 0.962,
+      "left": 0.9625,
+      "right": 0.9683
+    },
+    {
+      "pixels": 2,
+      "mean_accuracy": 0.858,
+      "up": 0.8395,
+      "down": 0.8572,
+      "left": 0.8522,
+      "right": 0.8832
+    },
+    {
+      "pixels": 3,
+      "mean_accuracy": 0.63,
+      "up": 0.5843,
+      "down": 0.6141,
+      "left": 0.6591,
+      "right": 0.6623
+    },
+    {
+      "pixels": 4,
+      "mean_accuracy": 0.3889,
+      "up": 0.3112,
+      "down": 0.3386,
+      "left": 0.488,
+      "right": 0.4177
+    }
+  ],
+  "first_model": {
+    "augment": false,
+    "val_accuracy": 0.9755,
+    "test_accuracy": 0.9776
   }
 }

@@ -12,7 +12,7 @@ import { CANVAS_SIZE, loadSavedNetwork } from "./helpers.mjs";
 const DATA = new URL("../data/validation.bin", import.meta.url);
 const TOTAL = 10_000;
 const COUNT = Number(process.env.IMAGES ?? 2_000);
-const PYTHON_ACCURACY = 0.9755;
+const PYTHON_ACCURACY = 0.9805;
 const ZOOM = CANVAS_SIZE / 28;
 
 /** Return a repeatable random number generator with values from 0 to 1. */

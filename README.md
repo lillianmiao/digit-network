@@ -12,7 +12,7 @@ a live demo that reads digits as you draw them.
 | Model | Test accuracy (10,000 images) |
 | --- | --- |
 | Baseline: closest average digit | 82.03% |
-| **This network** | **97.76%** |
+| **This network** | **98.14%** |
 
 - **No machine learning libraries.** The network, its training and its gradients are
   written by hand in NumPy, without PyTorch, TensorFlow or scikit-learn.
@@ -67,30 +67,46 @@ and only through hidden units that were switched on.
 
 **Training.** Each update moves every weight slightly against its gradient, using 64
 images at a time and a learning rate of 0.1. The 60,000 MNIST training images are split
-into 50,000 for training and 10,000 for validation. The final model is from epoch 18 of
-20, which had the best validation accuracy: 97.55%, against 99.51% on the training
-images. That gap is mild overfitting.
+into 50,000 for training and 10,000 for validation. Every epoch, each training image is
+rotated, stretched and slanted a little at random, so the network never sees exactly the
+same digit twice. The final model is from epoch 19 of 20, which had the best validation
+accuracy: 98.05%, against 98.62% on the undistorted training images.
 
-![Line charts of loss and accuracy per epoch: training keeps improving while validation levels off, with epoch 18 marked as the chosen one](results/learning_curves.png)
+![Line charts of loss and accuracy per epoch: training keeps improving while validation levels off, with epoch 19 marked as the chosen one](results/learning_curves.png)
 
 ## Findings
 
+### Testing the demo by hand led to a better model
+
+The first model scored 97.76% on the test set. Drawing digits in the demo by hand then
+showed a problem that score had hidden: 5s were often misread. Those digits were drawn
+small, so scaling them up gave them thicker strokes than MNIST's, and they leaned left,
+while MNIST's usually lean right.
+
+That is why the random distortions were added to training, not because of the test score.
+The new model was chosen because it did better on validation images (98.05%, up from
+97.55%) and on a small set of hand-drawn digits. Its test accuracy, measured once
+afterwards, is 98.14%. Very thick 5s can still be misread, because the distortions do not
+change stroke thickness.
+
 ### It confuses digits that look alike
 
-On the test set, the most common mix-ups are 9 read as 4 (12 times), 2 read as 8 (11), 5
-read as 3 (11) and 4 read as 9 (9). It finds 99.18% of the 0s, but only 96.63% of the 9s.
+On the test set, the most common mix-ups are 4 read as 9 (18 times), 7 read as 2 (9), 5
+read as 3 (8) and 9 read as 4 (8). It finds 99.30% of the 1s, but only 97.05% of the 4s.
 
-![Confusion matrix for the test set: 9 read as 4 is the most common mistake, followed by 2 read as 8 and 5 read as 3](results/confusion_matrix.png)
+![Confusion matrix for the test set: 4 read as 9 is by far the most common mistake, followed by 7 read as 2](results/confusion_matrix.png)
 
-Its confidence is useful but not proof. On the 93.91% of test images where it is at
-least 90% confident, it is right 99.44% of the time. These are its most confident
+Its confidence is useful but not proof. On the 93.83% of test images where it is at
+least 90% confident, it is right 99.70% of the time. These are its most confident
 mistakes:
 
 ![Grid of the 25 test images the network got wrong with the most confidence, many of them oddly shaped digits](results/misclassified.png)
 
 ### The settings were reasonable
 
-Each setting was trained with three seeds and scored on the validation set.
+Each setting was trained with three seeds and scored on the validation set. These
+experiments were run **without** the random distortions, before they were added, so the
+scores compare with the first model's 97.55%.
 
 ![Charts of validation accuracy: it rises with hidden size and levels off after 128 units, and it peaks at a learning rate of 0.3](results/experiments.png)
 
@@ -100,7 +116,7 @@ Each setting was trained with three seeds and scored on the validation set.
   than the default of 0.1, but its lead barely exceeds the spread between seeds.
 
 <details>
-<summary>Validation accuracy for every setting</summary>
+<summary>Validation accuracy for every setting (without distortions)</summary>
 
 | Hidden units | Parameters | Mean | Lowest to highest seed |
 | --- | --- | --- | --- |
@@ -122,9 +138,9 @@ Each setting was trained with three seeds and scored on the validation set.
 
 ### Moving a digit breaks it
 
-Shifting validation images by 3 pixels cuts accuracy from 97.55% to 53.48%.
+Shifting validation images by 3 pixels cuts accuracy from 98.05% to 63.00%.
 
-![Line chart of validation accuracy against shift distance: 97.55% with no shift, 94.67% at 1 pixel, 80.13% at 2, 53.48% at 3 and 29.37% at 4](results/shift_robustness.png)
+![Line chart of validation accuracy against shift distance: 98.05% with no shift, 96.25% at 1 pixel, 85.80% at 2, 63.00% at 3 and 38.89% at 4](results/shift_robustness.png)
 
 This happens because every weight is tied to one fixed pixel. The network never learns
 that a 7 is still a 7 when it moves, and MNIST digits are always centered, so nothing in
@@ -163,14 +179,15 @@ The trained model is included, so you can run any of these in any order:
 python -m src.data           # download MNIST (11 MB, first time only), save sample digits
 python -m src.baseline       # score the baseline
 python -m src.sanity_check   # check that the untrained network behaves and can learn
-python -m src.train          # train the network (a few seconds), replacing the saved model
+python -m src.train          # train the network (about 30 seconds), replacing the saved model
 python -m src.evaluate       # score the saved model on the test set
 python -m src.analyze        # find where the model fails
 python -m src.experiments    # compare 9 settings with 3 seeds each (about 2 minutes)
 python -m src.export_web     # export the model for the browser demo
 ```
 
-Results are saved to `results/`. Run `python -m src.train --help` for the training options.
+Results are saved to `results/`. Run `python -m src.train --help` for the training options,
+including `--no-augment` to train without the random distortions.
 If you train a different model, its old scores are removed, so run `src.evaluate`,
 `src.analyze` and `src.export_web` again.
 
@@ -216,6 +233,7 @@ src/
   baseline.py      closest-average baseline
   network.py       the network: forward pass, loss, backpropagation
   sanity_check.py  quick checks before full training
+  augment.py       random distortions of the training images
   train.py         training loop and learning curves
   evaluate.py      final test score
   analyze.py       mistakes, confidence and the shift test
@@ -233,7 +251,8 @@ docs/              the browser demo, served by GitHub Pages
 - It can be confident and wrong.
 - It depends on careful centering, as the shift test shows.
 - MNIST digits are clean, centered and written on paper. Digits drawn on a screen can be
-  read less accurately than the test score suggests.
+  read less accurately than the test score suggests, especially 5s drawn small, which end
+  up with thick strokes.
 
 ## License
 
