@@ -260,6 +260,12 @@ docs/              the browser demo, served by GitHub Pages
 - MNIST digits are clean, centered and written on paper. Digits drawn on a screen can be
   read less accurately than the test score suggests.
 
+## What I learned
+
+- **A good test score isn't the whole story.** My first model got 97.76% on the test set, but when I tried the demo myself it kept misreading my 5s. The problem turned out to be partly how thick my strokes were, which the test set could never have shown me.
+- **Backpropagation is the chain rule, applied over and over.** I knew the chain rule from calc 3, but it clicked when I saw that each weight's gradient is just the error at its output times its input.
+- **This kind of network doesn't really "see" shapes.** Moving a digit 3 pixels dropped accuracy from about 98% to 63%, because every weight is tied to one exact pixel. That made me understand why people use convolutional networks for images.
+
 ## License
 
 [MIT](LICENSE)
