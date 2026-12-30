@@ -1,4 +1,4 @@
-"""A two-layer neural network with hand-written backpropagation.
+"""A two-layer neural network with backpropagation implemented from scratch.
 
     x -> linear -> ReLU -> linear -> softmax -> probabilities
 

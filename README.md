@@ -15,7 +15,7 @@ a live demo that reads digits as you draw them.
 | **This network** | **98.14%** |
 
 - **No machine learning libraries.** The network, its training and its gradients are
-  written by hand in NumPy, without PyTorch, TensorFlow or scikit-learn.
+  implemented directly in NumPy, without PyTorch, TensorFlow or scikit-learn.
 - **Verified backpropagation.** Tests compare every gradient on a tiny network with a
   numerical estimate, and require a relative error below 1e-6. They also confirm that
   the check catches gradients that are deliberately wrong.
