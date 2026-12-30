@@ -1,16 +1,149 @@
 # digit-network
 
-A neural network that recognizes handwritten digits (MNIST), built from scratch
-with NumPy. No PyTorch, TensorFlow or scikit-learn.
+A neural network that recognizes handwritten digits, built from scratch in NumPy, with
+a live demo that reads digits as you draw them.
 
-It scores **97.76%** on the 10,000 test images, against 82.03% for a simple baseline.
+### [Try the live demo](https://lillianmiao.github.io/digit-network/)
 
-**Status:** in progress. The network, analysis and browser demo are done.
-Publishing the demo online comes next.
+[![The demo page: a hand-drawn 5 on the left, and on the right the prediction 5 with a probability bar for each digit](results/demo.png)](https://lillianmiao.github.io/digit-network/)
 
-![Sample digits from MNIST](results/samples.png)
+## Key results
 
-## Setup
+| Model | Test accuracy (10,000 images) |
+| --- | --- |
+| Baseline: closest average digit | 82.03% |
+| **This network** | **97.76%** |
+
+- **No machine learning libraries.** The network, its training and its gradients are
+  written by hand in NumPy, without PyTorch, TensorFlow or scikit-learn.
+- **Verified backpropagation.** Tests compare every gradient on a tiny network with a
+  numerical estimate, and require a relative error below 1e-6. They also confirm that
+  the check catches gradients that are deliberately wrong.
+- **Runs in the browser.** The demo runs the same network in plain JavaScript, and tests
+  check that it gives the same probabilities as Python.
+
+## How it works
+
+```mermaid
+flowchart LR
+    A["28 x 28 image<br/>784 pixels"] -->|"W1, b1"| B["128 hidden units<br/>ReLU"]
+    B -->|"W2, b2"| C["10 scores<br/>softmax"]
+    C --> D["10 probabilities<br/>one per digit"]
+```
+
+The code is in [src/network.py](src/network.py). Below, $x$ is a batch of $n$ images, one
+per row, and $y$ holds the correct digits.
+
+**Forward pass.** Each layer multiplies its inputs by weights and adds a bias. ReLU
+replaces negative values with zero, which lets the network learn more than straight
+lines. Softmax turns the final scores into probabilities that add up to 1.
+
+```math
+z_1 = x W_1 + b_1 \qquad a_1 = \max(0, z_1) \qquad z_2 = a_1 W_2 + b_2 \qquad p = \mathrm{softmax}(z_2)
+```
+
+**Loss.** Cross-entropy measures how little probability the network gave the correct
+digit. Confident wrong answers cost the most.
+
+```math
+L = -\frac{1}{n} \sum_{i=1}^{n} \log p_{i, y_i}
+```
+
+**Backpropagation.** The chain rule works backwards from the loss to find how much each
+weight contributed to the error. Softmax and cross-entropy simplify together, so the
+first step is just the probabilities minus the correct answers, written as $Y$ with a 1
+for the correct digit and 0 elsewhere. The error then flows back through the weights,
+and only through hidden units that were switched on.
+
+```math
+\frac{\partial L}{\partial z_2} = \frac{p - Y}{n} \qquad
+\frac{\partial L}{\partial W_2} = a_1^T \frac{\partial L}{\partial z_2}
+```
+
+```math
+\frac{\partial L}{\partial z_1} = \left( \frac{\partial L}{\partial z_2} W_2^T \right) \odot (z_1 > 0) \qquad
+\frac{\partial L}{\partial W_1} = x^T \frac{\partial L}{\partial z_1}
+```
+
+**Training.** Each update moves every weight slightly against its gradient, using 64
+images at a time and a learning rate of 0.1. The 60,000 MNIST training images are split
+into 50,000 for training and 10,000 for validation. The final model is from epoch 18 of
+20, which had the best validation accuracy: 97.55%, against 99.51% on the training
+images. That gap is mild overfitting.
+
+![Line charts of loss and accuracy per epoch: training keeps improving while validation levels off, with epoch 18 marked as the chosen one](results/learning_curves.png)
+
+## Findings
+
+### It confuses digits that look alike
+
+On the test set, the most common mix-ups are 9 read as 4 (12 times), 2 read as 8 (11), 5
+read as 3 (11) and 4 read as 9 (9). It finds 99.18% of the 0s, but only 96.63% of the 9s.
+
+![Confusion matrix for the test set: 9 read as 4 is the most common mistake, followed by 2 read as 8 and 5 read as 3](results/confusion_matrix.png)
+
+Its confidence is useful but not proof. On the 93.91% of test images where it is at
+least 90% confident, it is right 99.44% of the time. These are its most confident
+mistakes:
+
+![Grid of the 25 test images the network got wrong with the most confidence, many of them oddly shaped digits](results/misclassified.png)
+
+### The settings were reasonable
+
+Each setting was trained with three seeds and scored on the validation set.
+
+![Charts of validation accuracy: it rises with hidden size and levels off after 128 units, and it peaks at a learning rate of 0.3](results/experiments.png)
+
+- **Hidden size:** more units help up to 128. Doubling to 256 gains less than the spread
+  between seeds, so it is not a clear improvement.
+- **Learning rate:** 0.01 and 0.03 are too slow for 20 epochs. 0.3 may be slightly better
+  than the default of 0.1, but its lead barely exceeds the spread between seeds.
+
+<details>
+<summary>Validation accuracy for every setting</summary>
+
+| Hidden units | Parameters | Mean | Lowest to highest seed |
+| --- | --- | --- | --- |
+| 16 | 12,730 | 94.72% | 94.64% to 94.87% |
+| 32 | 25,450 | 96.32% | 96.15% to 96.62% |
+| 64 | 50,890 | 97.01% | 96.95% to 97.10% |
+| 128 (default) | 101,770 | 97.44% | 97.29% to 97.55% |
+| 256 | 203,530 | 97.62% | 97.57% to 97.70% |
+
+| Learning rate | Mean | Lowest to highest seed |
+| --- | --- | --- |
+| 0.01 | 94.39% | 94.15% to 94.56% |
+| 0.03 | 96.46% | 96.35% to 96.55% |
+| 0.1 (default) | 97.44% | 97.29% to 97.55% |
+| 0.3 | 97.71% | 97.67% to 97.77% |
+| 1.0 | 96.89% | 96.60% to 97.16% |
+
+</details>
+
+### Moving a digit breaks it
+
+Shifting validation images by 3 pixels cuts accuracy from 97.55% to 53.48%.
+
+![Line chart of validation accuracy against shift distance: 97.55% with no shift, 94.67% at 1 pixel, 80.13% at 2, 53.48% at 3 and 29.37% at 4](results/shift_robustness.png)
+
+This happens because every weight is tied to one fixed pixel. The network never learns
+that a 7 is still a 7 when it moves, and MNIST digits are always centered, so nothing in
+training teaches it. A convolutional network would handle this better, because it looks
+for the same small patterns everywhere in the image.
+
+## How the demo prepares a drawing
+
+Because position matters so much, each drawing is turned into an MNIST-style image
+before the network sees it:
+
+1. Find the box around the ink. If there is none, make no prediction.
+2. Scale the longer side to 20 pixels, averaging pixels to get smooth gray edges.
+3. Place it on a 28x28 black image with its center of mass in the middle.
+
+The demo shows the result under "What the network sees". The code is in
+[docs/preprocess.js](docs/preprocess.js).
+
+## Run it yourself
 
 Requires Python 3.10 or newer. On macOS or Linux:
 
@@ -22,165 +155,85 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-On Windows, activate with `.venv\Scripts\activate` instead.
+On Windows, use `python` instead of `python3`, and activate with `.venv\Scripts\activate`.
 
-## Run
-
-Run these from the project folder:
+The trained model is included, so you can run any of these in any order:
 
 ```bash
 python -m src.data           # download MNIST (11 MB, first time only), save sample digits
-python -m src.baseline       # score the baseline, save its plot and accuracy
+python -m src.baseline       # score the baseline
 python -m src.sanity_check   # check that the untrained network behaves and can learn
-python -m src.train          # train the network, save the model and learning curves
+python -m src.train          # train the network (a few seconds), replacing the saved model
 python -m src.evaluate       # score the saved model on the test set
-python -m src.analyze        # find where the model fails, save the plots
+python -m src.analyze        # find where the model fails
 python -m src.experiments    # compare 9 settings with 3 seeds each (about 2 minutes)
 python -m src.export_web     # export the model for the browser demo
-python -m pytest             # run the tests (no download needed)
 ```
 
-Plots and metrics are saved to `results/`, and the trained model to `models/`.
-The model is included, so you can run `src.evaluate` and `src.analyze` without
-training first.
+Results are saved to `results/`. Run `python -m src.train --help` for the training options.
+If you train a different model, its old scores are removed, so run `src.evaluate`,
+`src.analyze` and `src.export_web` again.
 
-Training takes a few seconds on a laptop. Run `python -m src.train --help` to see
-the options for epochs, batch size, learning rate, hidden size and seed. Each run
-replaces the saved model. If the new one is different, its old scores are removed
-from `results/metrics.json` until you run `src.evaluate` and `src.analyze` again. Run `src.export_web` to
-update the demo too.
+<details>
+<summary>If the download fails with CERTIFICATE_VERIFY_FAILED on macOS</summary>
 
-If the download fails with `CERTIFICATE_VERIFY_FAILED` on macOS, your Python was
-installed without root certificates. Point it at the ones macOS provides, then
-try again:
+Your Python was installed without root certificates. Point it at the ones macOS provides,
+then try again:
 
 ```bash
 export SSL_CERT_FILE=/etc/ssl/cert.pem
 ```
 
-## Browser demo
+</details>
 
-Draw a digit and see the prediction and all 10 probabilities as you draw. The page
-is plain HTML, CSS and JavaScript in [docs/](docs), and the network runs entirely in
-the browser. To try it locally:
+### Run the demo locally
 
 ```bash
 python -m http.server 8000 --directory docs
 ```
 
-Then open <http://localhost:8000>. Opening `index.html` directly will not work,
-because browsers block a local file from loading the weights.
+Then open <http://localhost:8000>. Opening `index.html` directly will not work, because
+browsers block a local file from loading the weights.
 
-Because position matters so much, each drawing is prepared the way MNIST was: scaled
-to fit a 20x20 box, then centered by its center of mass. In a test that enlarged all
-10,000 validation images and moved them off-center, the demo read 97.20% correctly,
-against 97.55% for the original images.
+### Run the tests
 
-The JavaScript tests need [Node](https://nodejs.org) 22.7 or newer, but no packages:
+```bash
+python -m pytest
+```
+
+The JavaScript tests need [Node](https://nodejs.org) 22.7 or newer, but no packages. One of
+them is skipped unless you have run `python -m src.export_web`.
 
 ```bash
 node --test tests/*.test.mjs
 ```
 
-They check that JavaScript and Python give the same probabilities. The enlarged-image
-test needs `python -m src.export_web` to have been run, and is skipped otherwise.
+### Project structure
 
-## Baseline
+```text
+src/
+  data.py          download, split and preprocess MNIST
+  baseline.py      closest-average baseline
+  network.py       the network: forward pass, loss, backpropagation
+  sanity_check.py  quick checks before full training
+  train.py         training loop and learning curves
+  evaluate.py      final test score
+  analyze.py       mistakes, confidence and the shift test
+  experiments.py   hidden size and learning rate comparison
+  export_web.py    export the model for the demo
+tests/             Python and JavaScript tests
+models/            the trained model
+results/           plots and metrics
+docs/              the browser demo, served by GitHub Pages
+```
 
-The baseline averages all the training images of each digit, then labels a new
-image with the digit whose average is closest (smallest squared distance). It
-gives the network a score to beat: 82.03% on the test set.
+## Limitations
 
-![Average image of each digit](results/average_digits.png)
-
-## Network
-
-784 inputs -> 128 hidden units (ReLU) -> 10 outputs (softmax), written by hand in
-[src/network.py](src/network.py) with He initialization and cross-entropy loss.
-
-The tests compare every backpropagation gradient on a tiny network with a
-numerical estimate, and require a relative error below 1e-6. They also confirm
-that the check catches gradients that are deliberately wrong.
-
-Before full training, two quick checks on real digits:
-
-| Check | Result |
-| --- | --- |
-| Untrained, 10,000 validation images | 9.08% accuracy, loss 2.41 (guessing is about 10% and 2.30) |
-| Trained on only 100 images, 300 updates | 100% accuracy on those images |
-
-## Training and results
-
-Mini-batch gradient descent for 20 epochs, with batch size 64 and learning rate
-0.1. The final model uses the weights from epoch 18, which had the best validation
-accuracy.
-
-| Model | Training | Validation | Test |
-| --- | --- | --- | --- |
-| Nearest average | - | - | 82.03% |
-| Neural network | 99.51% | 97.55% | **97.76%** |
-
-![Loss and accuracy per epoch](results/learning_curves.png)
-
-The gap between the curves shows mild overfitting: the network keeps improving on
-images it has seen, while validation scores level off after about epoch 13.
-
-## Where it fails
-
-The model gets 224 of the 10,000 test images wrong. The most common mix-ups are 9
-read as 4 (12 times), 2 read as 8 (11), 5 read as 3 (11) and 4 read as 9 (9). It
-finds 99.18% of the 0s, but only 96.63% of the 9s and 96.64% of the 5s.
-
-![Confusion matrix for the test set](results/confusion_matrix.png)
-
-Its confidence is a useful signal. It averages 98.41% when right and 70.57% when
-wrong. On the 93.91% of images where it is at least 90% confident, it is right
-99.44% of the time. Some mistakes are still very confident, though, and a few of
-those digits would be hard for a person too:
-
-![The 25 most confident mistakes](results/misclassified.png)
-
-## Were the settings good?
-
-Each setting was trained with three seeds and scored on the validation set. The
-table shows the mean, with the lowest and highest seed in brackets.
-
-| Hidden units | Parameters | Validation accuracy |
-| --- | --- | --- |
-| 16 | 12,730 | 94.72% (94.64-94.87%) |
-| 32 | 25,450 | 96.32% (96.15-96.62%) |
-| 64 | 50,890 | 97.01% (96.95-97.10%) |
-| 128 (default) | 101,770 | 97.44% (97.29-97.55%) |
-| 256 | 203,530 | 97.62% (97.57-97.70%) |
-
-| Learning rate | Validation accuracy |
-| --- | --- |
-| 0.01 | 94.39% (94.15-94.56%) |
-| 0.03 | 96.46% (96.35-96.55%) |
-| 0.1 (default) | 97.44% (97.29-97.55%) |
-| 0.3 | 97.71% (97.67-97.77%) |
-| 1.0 | 96.89% (96.60-97.16%) |
-
-![Accuracy for each hidden size and learning rate](results/experiments.png)
-
-- **Hidden size:** more units help up to 128. Doubling to 256 gains 0.18 points,
-  which is less than the spread between seeds, so it is not a clear improvement.
-- **Learning rate:** 0.01 and 0.03 are too slow for 20 epochs. 0.3 scores 0.27
-  points above the default, barely more than the spread between seeds, so it may be
-  slightly better. The final model keeps the default settings.
-
-## Position matters
-
-The network has no notion of position: each weight belongs to one fixed pixel. Moving
-validation digits off-center by a few pixels makes accuracy collapse:
-
-![Accuracy against shift distance](results/shift_robustness.png)
-
-## Data
-
-The 60,000 non-test images are shuffled with a fixed seed and split into 50,000
-for training and 10,000 for validation. The 10,000 test images are used only for
-final scores. The baseline has nothing to tune, so it uses all 60,000.
+- It always answers with a digit, even for a scribble or a letter.
+- It can be confident and wrong.
+- It depends on careful centering, as the shift test shows.
+- MNIST digits are clean, centered and written on paper. Digits drawn on a screen can be
+  read less accurately than the test score suggests.
 
 ## License
 
