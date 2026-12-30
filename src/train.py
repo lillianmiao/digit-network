@@ -158,7 +158,8 @@ def discard_stale_scores(network, model_path, metrics_path):
     kept = {name: entry for name, entry in metrics.items() if name not in MODEL_SCORES}
     metrics_path.write_text(json.dumps(kept, indent=2) + "\n")
     print("This model is new, so any scores for the old one were removed. Run "
-          "python -m src.evaluate and python -m src.analyze to score it.")
+          "python -m src.evaluate and python -m src.analyze to score it, and "
+          "python -m src.export_web to put it in the demo.")
 
 
 def parse_args():

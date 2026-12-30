@@ -5,8 +5,8 @@ with NumPy. No PyTorch, TensorFlow or scikit-learn.
 
 It scores **97.76%** on the 10,000 test images, against 82.03% for a simple baseline.
 
-**Status:** in progress. The network is trained, tested and analyzed. A browser
-demo comes next.
+**Status:** in progress. The network, analysis and browser demo are done.
+Publishing the demo online comes next.
 
 ![Sample digits from MNIST](results/samples.png)
 
@@ -36,6 +36,7 @@ python -m src.train          # train the network, save the model and learning cu
 python -m src.evaluate       # score the saved model on the test set
 python -m src.analyze        # find where the model fails, save the plots
 python -m src.experiments    # compare 9 settings with 3 seeds each (about 2 minutes)
+python -m src.export_web     # export the model for the browser demo
 python -m pytest             # run the tests (no download needed)
 ```
 
@@ -46,7 +47,8 @@ training first.
 Training takes a few seconds on a laptop. Run `python -m src.train --help` to see
 the options for epochs, batch size, learning rate, hidden size and seed. Each run
 replaces the saved model. If the new one is different, its old scores are removed
-from `results/metrics.json` until you run `src.evaluate` and `src.analyze` again.
+from `results/metrics.json` until you run `src.evaluate` and `src.analyze` again. Run `src.export_web` to
+update the demo too.
 
 If the download fails with `CERTIFICATE_VERIFY_FAILED` on macOS, your Python was
 installed without root certificates. Point it at the ones macOS provides, then
@@ -55,6 +57,33 @@ try again:
 ```bash
 export SSL_CERT_FILE=/etc/ssl/cert.pem
 ```
+
+## Browser demo
+
+Draw a digit and see the prediction and all 10 probabilities as you draw. The page
+is plain HTML, CSS and JavaScript in [docs/](docs), and the network runs entirely in
+the browser. To try it locally:
+
+```bash
+python -m http.server 8000 --directory docs
+```
+
+Then open <http://localhost:8000>. Opening `index.html` directly will not work,
+because browsers block a local file from loading the weights.
+
+Because position matters so much, each drawing is prepared the way MNIST was: scaled
+to fit a 20x20 box, then centered by its center of mass. In a test that enlarged all
+10,000 validation images and moved them off-center, the demo read 97.20% correctly,
+against 97.55% for the original images.
+
+The JavaScript tests need [Node](https://nodejs.org) 22.7 or newer, but no packages:
+
+```bash
+node --test tests/*.test.mjs
+```
+
+They check that JavaScript and Python give the same probabilities. The enlarged-image
+test needs `python -m src.export_web` to have been run, and is skipped otherwise.
 
 ## Baseline
 

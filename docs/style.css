@@ -1,0 +1,211 @@
+/* The look borrows from the machine-read forms that digits like these were
+   collected on: green form lines, dark handwriting and answer bubbles. */
+
+:root {
+  --paper: #eef6f0;
+  --sheet: #ffffff;
+  --line: #2f8f5b;
+  --line-light: #c5dfcf;
+  --green: #136b3e;
+  --ink: #14251b;
+  --muted: #46594e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.75rem 1rem 3rem;
+}
+
+h1, h2, p, figure { margin: 0; }
+h1 { font-size: 2.25rem; line-height: 1.1; letter-spacing: -0.02em; }
+h2 { font-size: 1rem; }
+header p { margin-top: 0.35rem; color: var(--muted); }
+a { color: var(--green); }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.demo {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+/* Drawing area */
+
+.pad {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--sheet);
+  border: 2px solid var(--line);
+  border-radius: 6px;
+}
+
+/* A digit that fills this guide gets strokes about as thick as MNIST's. */
+.pad::before {
+  content: "";
+  position: absolute;
+  inset: 16%;
+  border: 2px dashed var(--line-light);
+  border-radius: 6px;
+}
+
+.pad canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none; /* drawing must not scroll the page */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.hint[hidden] { display: none; }
+
+button {
+  width: 100%;
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  border: 2px solid var(--green);
+  border-radius: 6px;
+  background: var(--sheet);
+  color: var(--green);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover { background: var(--green); color: var(--sheet); }
+
+/* Prediction */
+
+.reading {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.guess {
+  font-size: 7rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.guess.known { color: var(--green); }
+.status { min-height: 3.1em; font-weight: 600; }
+
+figure { flex: none; width: 7rem; }
+
+figure canvas {
+  display: block;
+  width: 7rem;
+  height: 7rem;
+  background: black;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+
+figcaption {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.demo h2 { margin-top: 0.75rem; }
+
+.bars {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr 4rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.16rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bubble {
+  display: grid;
+  place-items: center;
+  height: 1.5rem;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  color: var(--green);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.track {
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #dcebe1;
+}
+
+.fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: var(--line);
+}
+
+.percent { text-align: right; }
+.top .bubble { border-color: var(--ink); background: var(--ink); color: var(--sheet); }
+.top .fill { background: var(--ink); }
+.top .percent { font-weight: 700; }
+
+/* Explanation */
+
+.about {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 2px solid var(--line-light);
+}
+
+.about h2 { font-size: 1.25rem; }
+.about p { max-width: 34rem; margin-top: 0.6rem; }
+.noscript { padding: 0 1rem 2rem; text-align: center; font-weight: 600; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 45rem) {
+  main { padding: 2.5rem 2rem 4rem; }
+  h1 { font-size: 2.75rem; }
+  .demo { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 3rem; }
+  .about { grid-template-columns: 1fr 1fr; gap: 3rem; }
+}
