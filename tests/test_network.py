@@ -154,3 +154,15 @@ def test_small_update_lowers_loss(tiny):
     loss_before = network.loss(x, labels)
     network.update(network.backward(network.forward(x), labels), learning_rate=0.01)
     assert network.loss(x, labels) < loss_before
+
+
+def test_saved_network_loads_with_identical_predictions(tiny, tmp_path):
+    network, x, _ = tiny
+    path = tmp_path / "model.npz"
+    network.save(path, {"learning_rate": 0.1, "epochs": 3})
+    loaded = NeuralNetwork.load(path)
+    np.testing.assert_array_equal(loaded.predict_proba(x), network.predict_proba(x))
+    np.testing.assert_array_equal(loaded.predict(x), network.predict(x))
+    with np.load(path) as arrays:
+        assert arrays["learning_rate"] == 0.1
+        assert arrays["epochs"] == 3

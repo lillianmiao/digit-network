@@ -121,6 +121,18 @@ class NeuralNetwork:
         """Return the most likely class for each of the (n, d) inputs, shape (n,)."""
         return self.predict_proba(x).argmax(axis=1)
 
+    def save(self, path, settings):
+        """Save the parameters and a dict of training settings to an .npz file."""
+        np.savez(path, **self.params, **settings)
+
+    @classmethod
+    def load(cls, path):
+        """Return a network with the parameters stored by ``save``."""
+        network = cls()
+        with np.load(path) as arrays:
+            network.params = {name: arrays[name] for name in network.params}
+        return network
+
 
 def he_init(rng, inputs, outputs):
     """Draw (inputs, outputs) weights from a normal with variance 2 / inputs.

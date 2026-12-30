@@ -9,5 +9,21 @@
     "overfit_updates": 300,
     "overfit_accuracy": 1.0,
     "overfit_loss": 0.0159
+  },
+  "training": {
+    "epochs": 20,
+    "batch_size": 64,
+    "learning_rate": 0.1,
+    "hidden_size": 128,
+    "seed": 0,
+    "chosen_epoch": 18,
+    "train_loss": 0.02513,
+    "train_accuracy": 0.99514,
+    "val_loss": 0.08423,
+    "val_accuracy": 0.9755
+  },
+  "network": {
+    "test_accuracy": 0.9776,
+    "test_loss": 0.07246
   }
 }
