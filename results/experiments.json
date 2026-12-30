@@ -1,0 +1,317 @@
+{
+  "defaults": {
+    "epochs": 20,
+    "batch_size": 64,
+    "hidden_size": 128,
+    "learning_rate": 0.1
+  },
+  "hidden_size": [
+    {
+      "value": 16,
+      "parameters": 12730,
+      "mean": 0.9472,
+      "lowest": 0.9464,
+      "highest": 0.9487,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 17,
+          "train_accuracy": 0.96162,
+          "val_accuracy": 0.9465
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 15,
+          "train_accuracy": 0.96404,
+          "val_accuracy": 0.9464
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 17,
+          "train_accuracy": 0.96466,
+          "val_accuracy": 0.9487
+        }
+      ]
+    },
+    {
+      "value": 32,
+      "parameters": 25450,
+      "mean": 0.96317,
+      "lowest": 0.9615,
+      "highest": 0.9662,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 19,
+          "train_accuracy": 0.98554,
+          "val_accuracy": 0.9662
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 15,
+          "train_accuracy": 0.97876,
+          "val_accuracy": 0.9618
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 19,
+          "train_accuracy": 0.9811,
+          "val_accuracy": 0.9615
+        }
+      ]
+    },
+    {
+      "value": 64,
+      "parameters": 50890,
+      "mean": 0.97013,
+      "lowest": 0.9695,
+      "highest": 0.971,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 16,
+          "train_accuracy": 0.98696,
+          "val_accuracy": 0.9699
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99032,
+          "val_accuracy": 0.971
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 19,
+          "train_accuracy": 0.99042,
+          "val_accuracy": 0.9695
+        }
+      ]
+    },
+    {
+      "value": 128,
+      "parameters": 101770,
+      "mean": 0.97437,
+      "lowest": 0.9729,
+      "highest": 0.9755,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99514,
+          "val_accuracy": 0.9755
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 15,
+          "train_accuracy": 0.99292,
+          "val_accuracy": 0.9747
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99488,
+          "val_accuracy": 0.9729
+        }
+      ]
+    },
+    {
+      "value": 256,
+      "parameters": 203530,
+      "mean": 0.9762,
+      "lowest": 0.9757,
+      "highest": 0.977,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99634,
+          "val_accuracy": 0.9757
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.99724,
+          "val_accuracy": 0.977
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.99708,
+          "val_accuracy": 0.9759
+        }
+      ]
+    }
+  ],
+  "learning_rate": [
+    {
+      "value": 0.01,
+      "mean": 0.9439,
+      "lowest": 0.9415,
+      "highest": 0.9456,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.95534,
+          "val_accuracy": 0.9456
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.9527,
+          "val_accuracy": 0.9446
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.95282,
+          "val_accuracy": 0.9415
+        }
+      ]
+    },
+    {
+      "value": 0.03,
+      "mean": 0.96457,
+      "lowest": 0.9635,
+      "highest": 0.9655,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.97912,
+          "val_accuracy": 0.9655
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.9779,
+          "val_accuracy": 0.9647
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.97766,
+          "val_accuracy": 0.9635
+        }
+      ]
+    },
+    {
+      "value": 0.1,
+      "mean": 0.97437,
+      "lowest": 0.9729,
+      "highest": 0.9755,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99514,
+          "val_accuracy": 0.9755
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 15,
+          "train_accuracy": 0.99292,
+          "val_accuracy": 0.9747
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99488,
+          "val_accuracy": 0.9729
+        }
+      ]
+    },
+    {
+      "value": 0.3,
+      "mean": 0.97707,
+      "lowest": 0.9767,
+      "highest": 0.9777,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99984,
+          "val_accuracy": 0.9768
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.99994,
+          "val_accuracy": 0.9767
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 15,
+          "train_accuracy": 0.9991,
+          "val_accuracy": 0.9777
+        }
+      ]
+    },
+    {
+      "value": 1.0,
+      "mean": 0.9689,
+      "lowest": 0.966,
+      "highest": 0.9716,
+      "diverged": 0,
+      "runs": [
+        {
+          "seed": 0,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.9975,
+          "val_accuracy": 0.9716
+        },
+        {
+          "seed": 1,
+          "diverged": false,
+          "chosen_epoch": 18,
+          "train_accuracy": 0.99494,
+          "val_accuracy": 0.9691
+        },
+        {
+          "seed": 2,
+          "diverged": false,
+          "chosen_epoch": 20,
+          "train_accuracy": 0.9912,
+          "val_accuracy": 0.966
+        }
+      ]
+    }
+  ]
+}

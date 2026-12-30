@@ -1,10 +1,13 @@
 """Tests for src/train.py, using small made-up arrays instead of MNIST."""
 
+import json
+
 import numpy as np
 import pytest
 
 from src import train as training
-from src.train import best_epoch, minibatches, train
+from src.network import NeuralNetwork
+from src.train import best_epoch, discard_stale_scores, minibatches, train
 
 
 @pytest.fixture
@@ -78,9 +81,7 @@ def test_best_weights_are_kept_when_later_epochs_are_worse(easy_data, monkeypatc
 
 def test_same_seed_gives_identical_results(easy_data):
     def run(seed):
-        network, history = train(*easy_data, epochs=3, hidden_size=8, seed=seed)
-        # The time taken is the only value that may differ.
-        return network, [{**record, "seconds": None} for record in history]
+        return train(*easy_data, epochs=3, hidden_size=8, seed=seed)
 
     (first, first_history), (again, again_history), (other, _) = run(1), run(1), run(2)
     assert first_history == again_history
@@ -93,3 +94,28 @@ def test_same_seed_gives_identical_results(easy_data):
 def test_nan_loss_stops_training(easy_data):
     with pytest.raises(FloatingPointError, match="loss became nan in epoch 1"):
         train(*easy_data, epochs=3, batch_size=16, hidden_size=8, learning_rate=1e200)
+
+
+@pytest.fixture
+def saved_model(tmp_path):
+    """Save a small model and its metrics, and return (network, model, metrics)."""
+    network = NeuralNetwork(5, 4, 3, seed=0)
+    model_path, metrics_path = tmp_path / "model.npz", tmp_path / "metrics.json"
+    network.save(model_path, {})
+    metrics_path.write_text(json.dumps({"baseline": 1, "network": 2, "analysis": 3}))
+    return network, model_path, metrics_path
+
+
+def test_scores_are_kept_when_the_model_is_unchanged(saved_model, capsys):
+    network, model_path, metrics_path = saved_model
+    discard_stale_scores(network, model_path, metrics_path)
+    assert json.loads(metrics_path.read_text()) == {"baseline": 1, "network": 2, "analysis": 3}
+    assert capsys.readouterr().out == ""
+
+
+def test_scores_are_removed_when_the_model_changes(saved_model, capsys):
+    network, model_path, metrics_path = saved_model
+    network.params["b2"][0] += 1e-9
+    discard_stale_scores(network, model_path, metrics_path)
+    assert json.loads(metrics_path.read_text()) == {"baseline": 1}
+    assert "src.evaluate" in capsys.readouterr().out

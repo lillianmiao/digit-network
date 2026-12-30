@@ -24,6 +24,9 @@ BATCH_SIZE = 64
 LEARNING_RATE = 0.1
 HIDDEN_SIZE = 128
 
+# Entries in metrics.json that describe the saved model.
+MODEL_SCORES = ("network", "analysis", "shift_robustness")
+
 
 def minibatches(x, y, batch_size, rng):
     """Shuffle, then yield (images, labels) batches that cover every example once.
@@ -65,11 +68,12 @@ def train_one_epoch(network, x, y, batch_size, learning_rate, rng, epoch):
 
 
 def train(x_train, y_train, x_val, y_val, epochs=EPOCHS, batch_size=BATCH_SIZE,
-          learning_rate=LEARNING_RATE, hidden_size=HIDDEN_SIZE, seed=SEED):
+          learning_rate=LEARNING_RATE, hidden_size=HIDDEN_SIZE, seed=SEED,
+          verbose=True):
     """Train a new network and return (network, history).
 
     The network has the weights from the best epoch. The history is a list with
-    one dict of scores per epoch.
+    one dict of scores per epoch, which are also printed if ``verbose`` is set.
     """
     network = NeuralNetwork(x_train.shape[1], hidden_size, seed=seed)
     rng = np.random.default_rng(seed)
@@ -89,9 +93,9 @@ def train(x_train, y_train, x_val, y_val, epochs=EPOCHS, batch_size=BATCH_SIZE,
             "train_accuracy": train_accuracy,
             "val_loss": val_loss,
             "val_accuracy": val_accuracy,
-            "seconds": time.perf_counter() - start,
         })
-        print_epoch(history[-1], epochs)
+        if verbose:
+            print_epoch(history[-1], epochs, time.perf_counter() - start)
 
         if best_epoch(history) is history[-1]:
             # update() changes the arrays in place, so keep copies.
@@ -101,12 +105,12 @@ def train(x_train, y_train, x_val, y_val, epochs=EPOCHS, batch_size=BATCH_SIZE,
     return network, history
 
 
-def print_epoch(record, epochs):
+def print_epoch(record, epochs, seconds):
     """Print one epoch's scores and time on a single line."""
     print(f"Epoch {record['epoch']:>2}/{epochs}  "
           f"train loss {record['train_loss']:.4f}  acc {record['train_accuracy']:.2%}  |  "
           f"val loss {record['val_loss']:.4f}  acc {record['val_accuracy']:.2%}  |  "
-          f"{record['seconds']:.1f}s", flush=True)
+          f"{seconds:.1f}s", flush=True)
 
 
 def plot_learning_curves(history, path):
@@ -141,6 +145,22 @@ def round_values(record):
     return {name: round(value, 5) for name, value in record.items()}
 
 
+def discard_stale_scores(network, model_path, metrics_path):
+    """Remove the saved model's scores if ``network`` has different weights.
+
+    Call this before replacing the model, so old scores never describe a new one.
+    """
+    if model_path.exists():
+        saved = NeuralNetwork.load(model_path).params
+        if all(np.array_equal(saved[name], p) for name, p in network.params.items()):
+            return
+    metrics = json.loads(metrics_path.read_text()) if metrics_path.exists() else {}
+    kept = {name: entry for name, entry in metrics.items() if name not in MODEL_SCORES}
+    metrics_path.write_text(json.dumps(kept, indent=2) + "\n")
+    print("This model is new, so any scores for the old one were removed. Run "
+          "python -m src.evaluate and python -m src.analyze to score it.")
+
+
 def parse_args():
     """Read the training settings from the command line."""
     parser = argparse.ArgumentParser(
@@ -163,22 +183,23 @@ def main():
     """Train on MNIST, then save the model, history, curves and scores."""
     settings = vars(parse_args())
     x_train, y_train, x_val, y_val = load_data()[:4]
+    start = time.perf_counter()
     network, history = train(x_train, y_train, x_val, y_val, **settings)
 
     chosen = best_epoch(history)
-    total_seconds = sum(r["seconds"] for r in history)
-    print(f"Trained in {total_seconds:.1f}s. Chose epoch {chosen['epoch']}, "
+    print(f"Trained in {time.perf_counter() - start:.1f}s. Chose epoch {chosen['epoch']}, "
           f"with {chosen['val_accuracy']:.2%} validation accuracy.")
 
     MODEL_PATH.parent.mkdir(exist_ok=True)
     RESULTS_DIR.mkdir(exist_ok=True)
+    metrics_path = RESULTS_DIR / "metrics.json"
+    discard_stale_scores(network, MODEL_PATH, metrics_path)
     network.save(MODEL_PATH, settings)
     history_path = RESULTS_DIR / "training_history.json"
     history_path.write_text(json.dumps([round_values(r) for r in history], indent=2) + "\n")
     curves_path = RESULTS_DIR / "learning_curves.png"
     plot_learning_curves(history, curves_path)
-    metrics_path = RESULTS_DIR / "metrics.json"
-    scores = {name: value for name, value in chosen.items() if name not in ("epoch", "seconds")}
+    scores = {name: value for name, value in chosen.items() if name != "epoch"}
     save_metrics("training", {
         **settings, "chosen_epoch": chosen["epoch"], **round_values(scores),
     }, metrics_path)
