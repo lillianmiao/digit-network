@@ -76,7 +76,7 @@ accuracy: 98.05%, against 98.62% on the undistorted training images.
 
 ## Findings
 
-### Testing the demo by hand led to a better model
+### Testing the demo by hand led to two fixes
 
 The first model scored 97.76% on the test set. Drawing digits in the demo by hand then
 showed a problem that score had hidden: 5s were often misread. Those digits were drawn
@@ -86,8 +86,13 @@ while MNIST's usually lean right.
 That is why the random distortions were added to training, not because of the test score.
 The new model was chosen because it did better on validation images (98.05%, up from
 97.55%) and on a small set of hand-drawn digits. Its test accuracy, measured once
-afterwards, is 98.14%. Very thick 5s can still be misread, because the distortions do not
-change stroke thickness.
+afterwards, is 98.14%.
+
+The distortions do not change stroke thickness, so thick 5s were still misread. The demo
+now redraws every drawing at one standard size and thickness, matched to MNIST, before the
+network reads it. On a new set of hand-drawn digits, that fixed every misread 5, though it
+also made one 8 look like a 3. The set was small, so this is encouraging rather than
+proven.
 
 ### It confuses digits that look alike
 
@@ -152,12 +157,14 @@ for the same small patterns everywhere in the image.
 Because position matters so much, each drawing is turned into an MNIST-style image
 before the network sees it:
 
-1. Find the box around the ink. If there is none, make no prediction.
-2. Scale the longer side to 20 pixels, averaging pixels to get smooth gray edges.
-3. Place it on a 28x28 black image with its center of mass in the middle.
+1. Redraw the strokes at a standard size and thickness, so that small drawings do not end
+   up with thicker lines than large ones.
+2. Find the box around the ink. If there is none, make no prediction.
+3. Scale the longer side to 20 pixels, averaging pixels to get smooth gray edges.
+4. Place it on a 28x28 black image with its center of mass in the middle.
 
 The demo shows the result under "What the network sees". The code is in
-[docs/preprocess.js](docs/preprocess.js).
+[docs/drawing.js](docs/drawing.js) and [docs/preprocess.js](docs/preprocess.js).
 
 ## Run it yourself
 
@@ -251,8 +258,7 @@ docs/              the browser demo, served by GitHub Pages
 - It can be confident and wrong.
 - It depends on careful centering, as the shift test shows.
 - MNIST digits are clean, centered and written on paper. Digits drawn on a screen can be
-  read less accurately than the test score suggests, especially 5s drawn small, which end
-  up with thick strokes.
+  read less accurately than the test score suggests.
 
 ## License
 

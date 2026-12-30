@@ -50,7 +50,7 @@ a { color: var(--green); }
   border-radius: 6px;
 }
 
-/* A digit that fills this guide gets strokes about as thick as MNIST's. */
+/* A hint for where to draw. Any size works. */
 .pad::before {
   content: "";
   position: absolute;
